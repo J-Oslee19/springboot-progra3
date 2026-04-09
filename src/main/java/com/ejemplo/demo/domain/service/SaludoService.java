@@ -14,15 +14,33 @@ public class SaludoService {
         return new SaludoResponse(mensaje, Instant.now());
     }
 
-    /*
-    PASO 4 (EJERCICIO):
-    - Modifica esta logica para personalizar el formato del nombre.
-    - Ideas:
-      1) Primera letra mayuscula y resto minuscula.
-      2) Rechazar nombres con numeros.
-      3) Agregar prefijo "Estudiante".
-    */
     String normalizarNombre(String nombre) {
-        return nombre == null ? "Mundo" : nombre.trim();
+        if (nombre == null || nombre.isBlank()) {
+            return "Mundo";
+        }
+
+        String texto = nombre.trim().replaceAll("\\s+", " ");
+
+        if (texto.matches(".*\\d.*")) {
+            throw new IllegalArgumentException("El nombre no puede contener numeros");
+        }
+
+        String[] partes = texto.split(" ");
+        StringBuilder resultado = new StringBuilder();
+
+        for (int i = 0; i < partes.length; i++) {
+            String parte = partes[i];
+            if (parte.isBlank()) {
+                continue;
+            }
+
+            String normalizada = parte.substring(0, 1).toUpperCase() + parte.substring(1).toLowerCase();
+            if (i > 0) {
+                resultado.append(' ');
+            }
+            resultado.append(normalizada);
+        }
+
+        return resultado.toString();
     }
 }
