@@ -1,0 +1,575 @@
+openapi: 3.0.3
+info:
+  title: Spring Boot API Demo - Programacion III
+  version: 1.0.0
+  description: API REST del taller con enfoque contract-first.
+servers:
+  - url: http://localhost:8081
+tags:
+  - name: workshop
+    description: Endpoints base del workshop.
+  - name: simulaciones
+    description: Endpoints de simulacion de negocio.
+  - name: demo-estado
+    description: Comparacion de estado singleton y manual.
+  - name: categorias
+    description: CRUD de categorias con persistencia JPA.
+  - name: productos
+    description: CRUD de productos relacionados con categorias.
+paths:
+  /api/v1:
+    get:
+      tags:
+        - workshop
+      operationId: getWorkshopHealth
+      responses:
+        '200':
+          description: Workshop activo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopHealthResponse'
+  /api/v1/saludos:
+    get:
+      tags:
+        - workshop
+      operationId: saludarPorGet
+      parameters:
+        - name: nombre
+          in: query
+          required: false
+          schema:
+            type: string
+            default: Mundo
+      responses:
+        '200':
+          description: Saludo generado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaludoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags:
+        - workshop
+      operationId: saludarPorPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaludoRequest'
+      responses:
+        '200':
+          description: Saludo generado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaludoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/simulaciones/prestamo:
+    post:
+      tags:
+        - simulaciones
+      operationId: simularPrestamo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrestamoRequest'
+      responses:
+        '200':
+          description: Simulacion realizada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrestamoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/demo/estado/singleton/{valor}:
+    post:
+      tags:
+        - demo-estado
+      operationId: actualizarSingleton
+      parameters:
+        - $ref: '#/components/parameters/ValorPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/EstadoDemoOk'
+  /api/v1/demo/estado/singleton:
+    get:
+      tags:
+        - demo-estado
+      operationId: obtenerSingleton
+      responses:
+        '200':
+          $ref: '#/components/responses/EstadoDemoOk'
+  /api/v1/demo/estado/singleton/reset:
+    post:
+      tags:
+        - demo-estado
+      operationId: reiniciarSingleton
+      responses:
+        '200':
+          $ref: '#/components/responses/EstadoDemoOk'
+  /api/v1/demo/estado/manual/{valor}:
+    post:
+      tags:
+        - demo-estado
+      operationId: actualizarManual
+      parameters:
+        - $ref: '#/components/parameters/ValorPath'
+      responses:
+        '200':
+          $ref: '#/components/responses/EstadoDemoOk'
+  /api/v1/demo/estado/manual:
+    get:
+      tags:
+        - demo-estado
+      operationId: obtenerManual
+      responses:
+        '200':
+          $ref: '#/components/responses/EstadoDemoOk'
+  /api/v1/categorias:
+    get:
+      tags:
+        - categorias
+      operationId: listarCategorias
+      responses:
+        '200':
+          description: Categorias encontradas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoriaResponse'
+    post:
+      tags:
+        - categorias
+      operationId: crearCategoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+      responses:
+        '201':
+          description: Categoria creada.
+          headers:
+            Location:
+              description: URL de la categoria creada.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/categorias/{id}:
+    get:
+      tags:
+        - categorias
+      operationId: obtenerCategoria
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Categoria encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - categorias
+      operationId: actualizarCategoria
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaRequest'
+      responses:
+        '200':
+          description: Categoria actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - categorias
+      operationId: eliminarCategoria
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '204':
+          description: Categoria eliminada.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/productos:
+    get:
+      tags:
+        - productos
+      operationId: listarProductos
+      responses:
+        '200':
+          description: Productos encontrados.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductoResponse'
+    post:
+      tags:
+        - productos
+      operationId: crearProducto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoRequest'
+      responses:
+        '201':
+          description: Producto creado.
+          headers:
+            Location:
+              description: URL del producto creado.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/productos/{id}:
+    get:
+      tags:
+        - productos
+      operationId: obtenerProducto
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Producto encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - productos
+      operationId: actualizarProducto
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoRequest'
+      responses:
+        '200':
+          description: Producto actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - productos
+      operationId: eliminarProducto
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '204':
+          description: Producto eliminado.
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ValorPath:
+      name: valor
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int32
+  responses:
+    BadRequest:
+      description: Solicitud invalida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Recurso no encontrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    EstadoDemoOk:
+      description: Estado actual.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/EstadoDemoResponse'
+  schemas:
+    WorkshopHealthResponse:
+      type: object
+      required:
+        - estado
+        - mensaje
+      properties:
+        estado:
+          type: string
+          example: ok
+        mensaje:
+          type: string
+          example: Workshop Spring Boot activo
+    SaludoRequest:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          maxLength: 50
+          minLength: 1
+          example: Ana
+    SaludoResponse:
+      type: object
+      required:
+        - mensaje
+        - timestamp
+      properties:
+        mensaje:
+          type: string
+          example: Hola, Ana. Bienvenido a Spring Boot 3!
+        timestamp:
+          type: string
+          format: date-time
+    PrestamoRequest:
+      type: object
+      required:
+        - monto
+        - tasaAnual
+        - meses
+      properties:
+        monto:
+          type: number
+          minimum: 0.01
+          exclusiveMinimum: false
+          example: 10000
+        tasaAnual:
+          type: number
+          minimum: 0.01
+          exclusiveMinimum: false
+          example: 12
+        meses:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 360
+          example: 12
+    PrestamoResponse:
+      type: object
+      required:
+        - cuotaMensual
+        - interesTotal
+        - totalPagar
+        - timestamp
+      properties:
+        cuotaMensual:
+          type: number
+          example: 888.49
+        interesTotal:
+          type: number
+          example: 661.88
+        totalPagar:
+          type: number
+          example: 10661.88
+        timestamp:
+          type: string
+          format: date-time
+    EstadoDemoResponse:
+      type: object
+      required:
+        - tipo
+        - valorActual
+      properties:
+        tipo:
+          type: string
+          example: singleton
+        valorActual:
+          type: integer
+          format: int32
+          example: 25
+    CategoriaRequest:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: Bebidas
+        descripcion:
+          type: string
+          maxLength: 200
+          nullable: true
+          example: Gaseosas y jugos
+    CategoriaResponse:
+      type: object
+      required:
+        - id
+        - nombre
+        - creadoEn
+        - actualizadoEn
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nombre:
+          type: string
+          example: Bebidas
+        descripcion:
+          type: string
+          nullable: true
+          example: Gaseosas y jugos
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+    ProductoRequest:
+      type: object
+      required:
+        - sku
+        - nombre
+        - precio
+        - existencias
+        - categoriaId
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: BEB-001
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Jugo de naranja
+        precio:
+          type: number
+          minimum: 0.01
+          example: 12.50
+        existencias:
+          type: integer
+          format: int32
+          minimum: 0
+          example: 25
+        categoriaId:
+          type: integer
+          format: int64
+          example: 1
+    ProductoResponse:
+      type: object
+      required:
+        - id
+        - sku
+        - nombre
+        - precio
+        - existencias
+        - categoriaId
+        - categoriaNombre
+        - creadoEn
+        - actualizadoEn
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        sku:
+          type: string
+          example: BEB-001
+        nombre:
+          type: string
+          example: Jugo de naranja
+        precio:
+          type: number
+          example: 12.50
+        existencias:
+          type: integer
+          format: int32
+          example: 25
+        categoriaId:
+          type: integer
+          format: int64
+          example: 1
+        categoriaNombre:
+          type: string
+          example: Bebidas
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      required:
+        - codigo
+        - mensaje
+        - timestamp
+        - detalles
+      properties:
+        codigo:
+          type: string
+          example: VALIDATION_ERROR
+        mensaje:
+          type: string
+          example: Uno o mas campos son invalidos
+        timestamp:
+          type: string
+          format: date-time
+        detalles:
+          type: object
+          additionalProperties:
+            type: string
