@@ -71,7 +71,7 @@ mvn spring-boot:run
 Probar endpoint base:
 
 ```bash
-curl http://localhost:8080/api/v1
+curl http://localhost:8081/api/v1
 ```
 
 Respuesta esperada:
@@ -95,7 +95,7 @@ En `src/main/java/com/ejemplo/demo/api/controller/SaludoController.java`:
 Probar:
 
 ```bash
-curl "http://localhost:8080/api/v1/saludos?nombre=Ana"
+curl "http://localhost:8081/api/v1/saludos?nombre=Ana"
 ```
 
 ### Paso 3 - Habilitar endpoint POST con validacion
@@ -108,7 +108,7 @@ En `SaludoController`:
 Probar caso correcto:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/saludos \
+curl -X POST http://localhost:8081/api/v1/saludos \
   -H "Content-Type: application/json" \
   -d '{"nombre":"Ana"}'
 ```
@@ -116,7 +116,7 @@ curl -X POST http://localhost:8080/api/v1/saludos \
 Probar caso invalido:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/saludos \
+curl -X POST http://localhost:8081/api/v1/saludos \
   -H "Content-Type: application/json" \
   -d '{"nombre":""}'
 ```
@@ -173,8 +173,8 @@ Objetivo: exponer y probar endpoints desde UI de documentacion.
 
 2. Levantar proyecto y abrir:
 
-- `http://localhost:8080/swagger-ui/index.html`
-- `http://localhost:8080/v3/api-docs`
+- `http://localhost:8081/swagger-ui/index.html`
+- `http://localhost:8081/v3/api-docs`
 
 3. Agregar metadata (recomendado):
 
@@ -225,13 +225,112 @@ Donde:
 
 ## Checklist final
 
-- [ ] Proyecto corre en local
-- [ ] GET `/api/v1` responde OK
-- [ ] GET `/api/v1/saludos` habilitado
-- [ ] POST `/api/v1/saludos` habilitado y validando
-- [ ] Reglas de negocio implementadas
-- [ ] Manejo de errores de negocio implementado
-- [ ] Swagger/OpenAPI habilitado y accesible
-- [ ] Endpoint nuevo implementado
-- [ ] Tests del endpoint nuevo en verde
-- [ ] Pruebas pasando (`mvn test`)
+- [x] Proyecto corre en local
+- [x] GET `/api/v1` responde OK
+- [x] GET `/api/v1/saludos` habilitado
+- [x] POST `/api/v1/saludos` habilitado y validando
+- [x] Reglas de negocio implementadas
+- [x] Manejo de errores de negocio implementado
+- [x] Swagger/OpenAPI habilitado y accesible
+- [x] Endpoint nuevo implementado
+- [x] Tests del endpoint nuevo en verde
+- [x] Pruebas pasando (`mvn test`)
+- [x] (Paso 9) YAML contract-first completo; interfaces generadas desde `pom.xml`
+- [x] (Paso 9) Controladores implementan interfaces; rutas y JSON sin regresiones
+- [x] Incremento JPA con 2 entidades relacionadas y 2 APIs CRUD
+
+---
+
+### Paso 9 - Contract-first: OpenAPI en YAML + OpenAPI Generator *(desafio)*
+
+Objetivo: adoptar enfoque **contract-first**. El contrato publico esta en:
+
+- `src/main/resources/openapi/openapi.yaml`
+
+El `pom.xml` ejecuta `openapi-generator-maven-plugin` en fase `generate-sources` con:
+
+- `generatorName=spring`
+- `interfaceOnly=true`
+- `useTags=true`
+- `useSpringBoot3=true`
+- `useJakartaEe=true`
+- modelos Java existentes mediante `importMappings`
+- fuentes generadas registradas con `build-helper-maven-plugin`
+
+Comando util:
+
+```bash
+mvn generate-sources
+```
+
+Interfaces generadas:
+
+- `WorkshopApi`
+- `SimulacionesApi`
+- `DemoEstadoApi`
+- `CategoriasApi`
+- `ProductosApi`
+
+Los controladores implementan esas interfaces y mantienen las rutas/JSON del contrato.
+
+---
+
+## Demo adicional: Singleton vs no singleton
+
+Esta comparacion esta implementada para demostrar el ciclo de vida de beans de Spring.
+
+### Caso singleton (con `@Service`)
+
+```bash
+curl -X POST http://localhost:8081/api/v1/demo/estado/singleton/reset
+curl -X POST http://localhost:8081/api/v1/demo/estado/singleton/25
+curl http://localhost:8081/api/v1/demo/estado/singleton
+```
+
+En la segunda llamada se mantiene el valor (`25`), porque Spring reutiliza la misma instancia.
+
+### Caso manual (sin `@Service`, usando `new`)
+
+```bash
+curl -X POST http://localhost:8081/api/v1/demo/estado/manual/25
+curl http://localhost:8081/api/v1/demo/estado/manual
+```
+
+La consulta devuelve `0`, porque cada endpoint crea una instancia nueva.
+
+---
+
+## Incremento progresivo (semana 13 al 17 de abril)
+
+Guia del incremento: [`TareaJpa.md`](TareaJpa.md).
+
+Este proyecto integra Spring Data JPA con:
+
+- Entidades relacionadas: `Categoria` y `Producto`.
+- Relacion: una categoria puede tener muchos productos.
+- Repositorios Spring Data JPA.
+- APIs CRUD completas:
+  - `/api/v1/categorias`
+  - `/api/v1/productos`
+- Validaciones con `jakarta.validation`.
+- Manejo de errores `400` y `404`.
+- Perfil por defecto con H2 para pruebas/demos.
+- Perfil `postgres` para PostgreSQL.
+
+Ejecutar con H2:
+
+```bash
+mvn spring-boot:run
+```
+
+Ejecutar con PostgreSQL:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+Verificar todo:
+
+```bash
+mvn test
+```
